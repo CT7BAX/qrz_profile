@@ -64,11 +64,11 @@ def pagina(d):
 <style>
   html, body { margin:0; height:100%%; background:#0d0d0d; overflow:hidden; }
   .bar { height:100%%; box-sizing:border-box; display:flex; align-items:center; overflow:hidden;
-         font:14px 'Courier New',Courier,monospace; color:#ff7a1a; }
+         font:bold 15px 'Courier New',Courier,monospace; color:#ff8c2a; text-shadow:0 0 6px rgba(255,106,0,0.45); }
   .t { display:inline-block; white-space:nowrap; padding-left:100%%; animation:s %ds linear infinite; }
   .bar:hover .t { animation-play-state:paused; }
   .i { padding:0 22px; }
-  .i b { color:#ffd60a; font-weight:bold; }
+  .i b { color:#ffe14a; font-weight:bold; }
   .s { color:#cc5500; }
   @keyframes s { from { transform:translateX(0); } to { transform:translateX(-100%%); } }
 </style>
