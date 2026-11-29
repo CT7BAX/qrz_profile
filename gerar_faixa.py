@@ -64,7 +64,6 @@ def pagina(d):
 <style>
   html, body { margin:0; height:100%%; background:#0d0d0d; overflow:hidden; }
   .bar { height:100%%; box-sizing:border-box; display:flex; align-items:center; overflow:hidden;
-         border-top:1px solid #cc5500; border-bottom:1px solid #cc5500;
          font:14px 'Courier New',Courier,monospace; color:#cc5500; }
   .t { display:inline-block; white-space:nowrap; padding-left:100%%; animation:s %ds linear infinite; }
   .bar:hover .t { animation-play-state:paused; }
