@@ -3,81 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CT7BAX ticker</title>
+<title>CT7BAX</title>
 <style>
   html, body { margin:0; height:100%; background:#0d0d0d; overflow:hidden; }
-  .bar { height:100%; display:flex; align-items:center; overflow:hidden; box-sizing:border-box;
+  .bar { height:100%; box-sizing:border-box; display:flex; align-items:center; overflow:hidden;
          border-top:1px solid #cc5500; border-bottom:1px solid #cc5500;
-         font:14px/1 'Courier New',Courier,monospace; color:#cc5500; }
-  .track { display:inline-flex; white-space:nowrap; animation:scroll 45s linear infinite; }
-  .bar:hover .track { animation-play-state:paused; }
-  .item { padding:0 22px; }
-  .item b { color:#ffd60a; font-weight:bold; }
-  .sep { color:#5a2600; }
-  @keyframes scroll { from { transform:translateX(0); } to { transform:translateX(-25%); } }
-  @media (prefers-reduced-motion: reduce) { .track { animation:none; } }
+         font:14px 'Courier New',Courier,monospace; color:#cc5500; }
+  .t { display:inline-block; white-space:nowrap; padding-left:100%; animation:s 60s linear infinite; }
+  .bar:hover .t { animation-play-state:paused; }
+  .i { padding:0 22px; }
+  .i b { color:#ffd60a; font-weight:bold; }
+  .s { color:#5a2600; }
+  @keyframes s { from { transform:translateX(0); } to { transform:translateX(-100%); } }
 </style>
 </head>
 <body>
-<div class="bar"><div class="track" id="track"></div></div>
-<script>
-// Beja, Portugal. Altera aqui se quiseres outra posição.
-var LAT = 38.015, LON = -7.865, TZ = 'Europe/Lisbon';
-var meteo = null, erro = null;
-
-var WMO = {0:'Céu limpo / Clear',1:'Pouco nublado / Mostly clear',2:'Parcialmente nublado / Partly cloudy',3:'Nublado / Overcast',
-  45:'Nevoeiro / Fog',48:'Nevoeiro / Fog',51:'Chuvisco / Drizzle',53:'Chuvisco / Drizzle',55:'Chuvisco / Drizzle',
-  61:'Chuva fraca / Light rain',63:'Chuva / Rain',65:'Chuva forte / Heavy rain',80:'Aguaceiros / Showers',81:'Aguaceiros / Showers',
-  82:'Aguaceiros fortes / Heavy showers',95:'Trovoada / Thunderstorm',96:'Trovoada / Thunderstorm',99:'Trovoada / Thunderstorm'};
-var DIRS = ['N','NE','E','SE','S','SO','O','NO'];
-
-function two(n){ return (n<10?'0':'')+n; }
-function fmt(d, tz){
-  return new Intl.DateTimeFormat('pt-PT',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:tz}).format(d);
-}
-function item(label, value){ return '<span class="item">'+label+' <b>'+value+'</b></span><span class="sep">◆</span>'; }
-
-function build(){
-  var now = new Date();
-  var h = item('Hora local / Local time', fmt(now, TZ)) + item('UTC', fmt(now, 'UTC'));
-  if (meteo) {
-    h += item('Beja', WMO[meteo.weather_code] || '—')
-      +  item('Temperatura / Temp', meteo.temperature_2m.toString().replace('.',',') + ' °C')
-      +  item('Humidade / Humidity', meteo.relative_humidity_2m + ' %')
-      +  item('Vento / Wind', Math.round(meteo.wind_speed_10m) + ' km/h ' + DIRS[Math.round(meteo.wind_direction_10m/45)%8])
-      +  item('Pressão / Pressure', Math.round(meteo.surface_pressure) + ' hPa');
-  } else if (erro) {
-    h += item('Meteo', 'indisponível / unavailable (' + erro + ')');
-  } else {
-    h += item('Meteo', 'a carregar… / loading…');
-  }
-  h += item('CT7BAX', '73!');
-  var t = document.getElementById('track');
-  t.innerHTML = h + h + h + h;
-}
-
-function load(){
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON
-    + '&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,weather_code'
-    + '&wind_speed_unit=kmh&timezone='+encodeURIComponent(TZ);
-  fetch(url).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    })
-    .then(function(j){
-      if (!j.current) throw new Error(j.reason || 'sem dados');
-      meteo = j.current; erro = null; build();
-    })
-    .catch(function(e){
-      erro = (e && e.message) ? e.message : 'erro';
-      build();
-      setTimeout(load, 30000);
-    });
-}
-
-build(); load();
-setInterval(build, 1000);
-setInterval(load, 600000);
-</script>
+<div class="bar"><div class="t"><span class="i">Beja &middot; Atualizado / Updated <b>11:16</b></span><span class="s">&#9670;</span><span class="i">UTC <b>11:16</b></span><span class="s">&#9670;</span><span class="i">Tempo / Weather <b>Pouco nublado / Mostly clear</b></span><span class="s">&#9670;</span><span class="i">Temperatura / Temp <b>14,3 &deg;C</b></span><span class="s">&#9670;</span><span class="i">Humidade / Humidity <b>79 %</b></span><span class="s">&#9670;</span><span class="i">Vento / Wind <b>2 km/h E</b></span><span class="s">&#9670;</span><span class="i">Press&atilde;o / Pressure <b>993 hPa</b></span><span class="s">&#9670;</span><span class="i">CT7BAX <b>73!</b></span><span class="s">&#9670;</span></div></div>
 </body>
 </html>
