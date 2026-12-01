@@ -1,9 +1,7 @@
 name: Atualizar faixa
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"   # reserva; o disparo principal vem do cron-job.org
-  workflow_dispatch:          # permite correr manualmente e por API
+  workflow_dispatch:          # permite correr manualmente e por API (cron-job.org)
 
 permissions:
   contents: write
