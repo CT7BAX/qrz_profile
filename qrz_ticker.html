@@ -17,6 +17,58 @@
 </style>
 </head>
 <body>
-<div class="bar"><div class="t"><span class="i">Beja &middot; Atualizado / Updated <b>00:17</b></span><span class="s">&#9670;</span><span class="i">UTC <b>00:17</b></span><span class="s">&#9670;</span><span class="i">Tempo / Weather <b>Pouco nublado / Mostly clear</b></span><span class="s">&#9670;</span><span class="i">Temperatura / Temp <b>8,6 &deg;C</b></span><span class="s">&#9670;</span><span class="i">Humidade / Humidity <b>93 %</b></span><span class="s">&#9670;</span><span class="i">Vento / Wind <b>4 km/h NE</b></span><span class="s">&#9670;</span><span class="i">Press&atilde;o / Pressure <b>992 hPa</b></span><span class="s">&#9670;</span><span class="i">CT7BAX <b>73!</b></span><span class="s">&#9670;</span></div></div>
+<div class="bar"><div class="t">
+  <span class="i">Beja &middot; Hora / Time <b id="local">--:--</b></span><span class="s">&#9670;</span>
+  <span class="i">UTC <b id="utc">--:--</b></span><span class="s">&#9670;</span>
+  <span class="i">Tempo / Weather <b id="tempo">&mdash;</b></span><span class="s">&#9670;</span>
+  <span class="i">Temperatura / Temp <b id="temp">&mdash;</b></span><span class="s">&#9670;</span>
+  <span class="i">Humidade / Humidity <b id="hum">&mdash;</b></span><span class="s">&#9670;</span>
+  <span class="i">Vento / Wind <b id="vento">&mdash;</b></span><span class="s">&#9670;</span>
+  <span class="i">Press&atilde;o / Pressure <b id="pres">&mdash;</b></span><span class="s">&#9670;</span>
+  <span class="i">CT7BAX <b>73!</b></span><span class="s">&#9670;</span>
+</div></div>
+
+<script>
+(function () {
+  var LAT = 38.015, LON = -7.865, TZ = "Europe/Lisbon";
+  var WMO = {0:"Céu limpo / Clear",1:"Pouco nublado / Mostly clear",2:"Parcialmente nublado / Partly cloudy",
+    3:"Nublado / Overcast",45:"Nevoeiro / Fog",48:"Nevoeiro / Fog",51:"Chuvisco / Drizzle",53:"Chuvisco / Drizzle",
+    55:"Chuvisco / Drizzle",61:"Chuva fraca / Light rain",63:"Chuva / Rain",65:"Chuva forte / Heavy rain",
+    80:"Aguaceiros / Showers",81:"Aguaceiros / Showers",82:"Aguaceiros fortes / Heavy showers",
+    95:"Trovoada / Thunderstorm",96:"Trovoada / Thunderstorm",99:"Trovoada / Thunderstorm"};
+  var DIRS = ["N","NE","E","SE","S","SO","O","NO"];
+  var fmtLocal = new Intl.DateTimeFormat("pt-PT", {hour:"2-digit", minute:"2-digit", hour12:false, timeZone:TZ});
+
+  function set(id, txt) { document.getElementById(id).textContent = txt; }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+
+  function relogio() {
+    var d = new Date();
+    set("local", fmtLocal.format(d));
+    set("utc", dois(d.getUTCHours()) + ":" + dois(d.getUTCMinutes()));
+  }
+
+  function meteo() {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+      "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,weather_code" +
+      "&wind_speed_unit=kmh&timezone=" + encodeURIComponent(TZ);
+    fetch(url, {cache: "no-store"})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var c = d.current;
+        if (!c) return;
+        set("tempo", WMO[c.weather_code] || "—");
+        set("temp", c.temperature_2m.toFixed(1).replace(".", ",") + " °C");
+        set("hum", Math.round(c.relative_humidity_2m) + " %");
+        set("vento", Math.round(c.wind_speed_10m) + " km/h " + DIRS[Math.round(c.wind_direction_10m / 45) % 8]);
+        set("pres", Math.round(c.surface_pressure) + " hPa");
+      })
+      .catch(function () { /* mantém os últimos valores */ });
+  }
+
+  relogio(); setInterval(relogio, 1000);
+  meteo();   setInterval(meteo, 10 * 60 * 1000);
+})();
+</script>
 </body>
 </html>
